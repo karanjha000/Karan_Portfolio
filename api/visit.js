@@ -1,7 +1,7 @@
 import { escapeHtml, getClientIp, guardMethod, isRateLimited } from "./_lib/http.js";
 import { getTransporter, renderEmailDocument } from "./_lib/mailer.js";
 
-// In-memory dedup store: key = IP+fingerprint → last notified timestamp
+// Server-side dedup: fingerprint → last-notified timestamp
 const visitDedup = new Map();
 const DEDUP_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
@@ -29,9 +29,8 @@ function parseUserAgent(ua) {
   return { browser, os, device };
 }
 
-/** Build a dedup key from IP + screen/timezone fingerprint (device-level, not personal) */
 function dedupKey(ip, body) {
-  return `${ip}|${body.screen ?? ""}|${body.timezone ?? ""}|${body.platform ?? ""}`;
+  return `${ip}|${body.screen ?? ""}|${body.timezone ?? ""}|${body.canvasHash ?? ""}`;
 }
 
 function isDedupBlocked(key) {
@@ -52,12 +51,13 @@ function cleanDedup() {
 }
 
 async function fetchGeoLocation(ip) {
-  // ip-api.com: 1,000 req/min free, no key required, permanent free tier
+  // ip-api.com: 1,000 req/min, no API key, permanently free
   if (!ip || ip === "Unknown" || ip.startsWith("127.") || ip.startsWith("::1")) return null;
   try {
-    const res = await fetch(`http://ip-api.com/json/${ip}?fields=status,country,regionName,city,isp,org,lat,lon`, {
-      signal: AbortSignal.timeout(4000),
-    });
+    const res = await fetch(
+      `http://ip-api.com/json/${ip}?fields=status,country,regionName,city,isp,org,lat,lon`,
+      { signal: AbortSignal.timeout(4000) }
+    );
     const data = await res.json();
     return data.status === "success" ? data : null;
   } catch {
@@ -90,61 +90,52 @@ export default async function handler(req, res) {
       hour: "2-digit", minute: "2-digit", second: "2-digit", timeZoneName: "short",
     });
 
-    // Geo lookup (free, no key needed)
     const geo = await fetchGeoLocation(clientIP);
+    const str = (v) => (v != null && v !== "" ? String(v) : "—");
 
-    // Lead details (provided voluntarily by the visitor)
-    const lead = body.lead && typeof body.lead === "object" ? body.lead : null;
-    const leadName  = typeof lead?.name  === "string" ? lead.name.trim().slice(0, 100)  : null;
-    const leadEmail = typeof lead?.email === "string" ? lead.email.trim().slice(0, 200) : null;
-
-    const str = (v) => (v ? String(v) : "—");
-
-    // Build rows — leads first so they're at the top
     const rows = [
-      ...(leadName  ? [["👤 Visitor Name",  leadName]]  : []),
-      ...(leadEmail ? [["📧 Visitor Email", leadEmail]] : []),
-      ["🕐 Visit Time",    visitTime],
-      ["🌐 IP Address",    clientIP],
-      ["🗺️  Country",       str(geo?.country)],
-      ["📍 Region / City", geo ? `${geo.regionName}, ${geo.city}` : "—"],
-      ["🏢 ISP / Org",     str(geo?.org || geo?.isp)],
-      ["🧭 Coordinates",   geo ? `${geo.lat}, ${geo.lon}` : "—"],
-      ["🌍 Timezone",      str(body.timezone)],
-      ["🖥️  Browser",       browser],
-      ["💻 OS",            os],
-      ["📱 Device Type",   device],
-      ["📐 Screen",        str(body.screen)],
-      ["🎨 Color Depth",   body.colorDepth ? `${body.colorDepth}-bit` : "—"],
-      ["🗣️  Language",      str(body.language)],
-      ["⚡ Connection",    str(body.connectionType)],
-      ["🧠 CPU Cores",     body.cores ? String(body.cores) : "—"],
-      ["💾 RAM",           body.ram != null ? `${body.ram} GB` : "—"],
-      ["🔗 Referrer",      str(body.referrer).slice(0, 200)],
-      ["📋 Platform",      str(body.platform)],
+      ["🕐 Visit Time",           visitTime],
+      ["🌐 IP Address",           clientIP],
+      ["🗺️  Country",              str(geo?.country)],
+      ["📍 Region / City",        geo ? `${geo.regionName}, ${geo.city}` : "—"],
+      ["🏢 ISP / Org",            str(geo?.org || geo?.isp)],
+      ["🧭 Coordinates",          geo ? `${geo.lat}, ${geo.lon}` : "—"],
+      ["🌍 Timezone",             str(body.timezone)],
+      ["⏱️  TZ Offset",            body.timezoneOffset != null ? `UTC${body.timezoneOffset <= 0 ? "+" : ""}${-body.timezoneOffset / 60}` : "—"],
+      ["🖥️  Browser",              browser],
+      ["💻 OS",                   os],
+      ["📱 Device",               device],
+      ["📐 Screen",               str(body.screen)],
+      ["🪟 Viewport",             body.viewportW ? `${body.viewportW}x${body.viewportH}` : "—"],
+      ["🎨 Color Depth",          body.colorDepth ? `${body.colorDepth}-bit` : "—"],
+      ["🔍 Pixel Ratio",          body.pixelRatio ? `${body.pixelRatio}x` : "—"],
+      ["👆 Touch Points",         body.touchPoints != null ? String(body.touchPoints) : "—"],
+      ["🗣️  Language",             str(body.language)],
+      ["🌐 All Languages",        str(body.languages)],
+      ["⚡ Connection",           str(body.connectionType)],
+      ["📶 Downlink",             body.downlink ? `${body.downlink} Mbps` : "—"],
+      ["📡 RTT",                  body.rtt ? `${body.rtt} ms` : "—"],
+      ["🧠 CPU Cores",            body.cores ? String(body.cores) : "—"],
+      ["💾 RAM",                  body.ram != null ? `${body.ram} GB` : "—"],
+      ["🍪 Cookies",              body.cookiesEnabled ? "Enabled" : "Disabled"],
+      ["🚫 Do Not Track",         body.doNotTrack === "1" ? "Enabled" : "Disabled"],
+      ["🔗 Referrer",             str(body.referrer).slice(0, 200)],
+      ["📋 Platform",             str(body.platform)],
+      ["🖼️  Canvas Fingerprint",   str(body.canvasHash)],
     ];
-
-    const consentStatus = leadName || leadEmail
-      ? "✅ Visitor shared their details"
-      : "ℹ️ Visitor declined / anonymous visit";
-
-    const bodyHtml = `
-      <div class="section"><div class="label">Consent Status</div><div class="value">${escapeHtml(consentStatus)}</div></div>
-      ${rows.map(([label, val]) =>
-        `<div class="section"><div class="label">${escapeHtml(label)}</div><div class="value">${escapeHtml(val)}</div></div>`
-      ).join("")}
-    `;
 
     await getTransporter().sendMail({
       from: process.env.EMAIL_USER || "noreply@example.com",
       to: process.env.RECIPIENT_EMAIL,
-      subject: leadName
-        ? `🔔 Portfolio Visit — ${leadName} shared their details`
-        : "🔔 Portfolio Visit Notification",
+      subject: "🔔 Portfolio Visit — Visitor Accepted Tracking",
       html: renderEmailDocument({
         title: "Portfolio Visit",
-        bodyHtml,
-        footerHtml: "<p>Automated notification from your portfolio. Each system is tracked once per hour.</p>",
+        bodyHtml: rows
+          .map(([label, val]) =>
+            `<div class="section"><div class="label">${escapeHtml(label)}</div><div class="value">${escapeHtml(val)}</div></div>`
+          )
+          .join(""),
+        footerHtml: "<p>Visitor consented to tracking. Each unique system is tracked once per hour.</p>",
       }),
     });
 

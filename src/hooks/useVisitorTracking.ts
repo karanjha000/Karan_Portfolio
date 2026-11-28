@@ -1,32 +1,64 @@
 import { useEffect, useState } from "react";
 
-export interface LeadForm { name: string; email: string; }
-
 const DEDUP_KEY = "visitToken";
 const DEDUP_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
-/** Collect browser-side signals that don't need a geo-IP lookup */
+/** Collect everything the browser exposes without asking the user anything. */
 function collectClientInfo() {
-  const { userAgent, language, platform, hardwareConcurrency, deviceMemory } =
-    navigator as Navigator & { deviceMemory?: number };
-  const { width, height, colorDepth } = screen;
-  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  const connection = (navigator as Navigator & { connection?: { effectiveType?: string } }).connection;
+  const nav = navigator as Navigator & {
+    deviceMemory?: number;
+    connection?: { effectiveType?: string; downlink?: number; rtt?: number };
+    getBattery?: () => Promise<{ level: number; charging: boolean }>;
+  };
+
   return {
-    userAgent,
-    language,
-    platform,
-    cores: hardwareConcurrency,
-    ram: (deviceMemory ?? null) as number | null,
-    screen: `${width}x${height}`,
-    colorDepth,
-    timezone: tz,
-    connectionType: connection?.effectiveType ?? null,
-    referrer: document.referrer || "Direct",
+    userAgent:      nav.userAgent,
+    language:       nav.language,
+    languages:      nav.languages?.join(", ") ?? null,
+    platform:       nav.platform,
+    cores:          nav.hardwareConcurrency ?? null,
+    ram:            nav.deviceMemory ?? null,            // GB, may be undefined
+    cookiesEnabled: nav.cookieEnabled,
+    doNotTrack:     nav.doNotTrack,                      // user's DNT preference (noted but we still respect consent)
+    screen:         `${screen.width}x${screen.height}`,
+    viewportW:      window.innerWidth,
+    viewportH:      window.innerHeight,
+    colorDepth:     screen.colorDepth,
+    pixelRatio:     window.devicePixelRatio,
+    timezone:       Intl.DateTimeFormat().resolvedOptions().timeZone,
+    timezoneOffset: new Date().getTimezoneOffset(),
+    touchPoints:    nav.maxTouchPoints,
+    connectionType: nav.connection?.effectiveType ?? null,
+    downlink:       nav.connection?.downlink ?? null,
+    rtt:            nav.connection?.rtt ?? null,
+    referrer:       document.referrer || "Direct",
+    pageTitle:      document.title,
+    // Canvas fingerprint — unique per GPU/driver combination
+    canvasHash:     getCanvasFingerprint(),
   };
 }
 
-/** Deduplication: return false if a valid token for this window already exists */
+function getCanvasFingerprint(): string {
+  try {
+    const c = document.createElement("canvas");
+    const ctx = c.getContext("2d");
+    if (!ctx) return "unavailable";
+    ctx.textBaseline = "alphabetic";
+    ctx.font = "14px Arial";
+    ctx.fillStyle = "#f60";
+    ctx.fillRect(0, 0, 60, 20);
+    ctx.fillStyle = "#069";
+    ctx.fillText("kj🔍", 2, 15);
+    // Simple hash of the data URL
+    const data = c.toDataURL();
+    let h = 0;
+    for (let i = 0; i < data.length; i++) h = (Math.imul(31, h) + data.charCodeAt(i)) | 0;
+    return String(h >>> 0);
+  } catch {
+    return "blocked";
+  }
+}
+
 function isDuplicate(): boolean {
   try {
     const raw = localStorage.getItem(DEDUP_KEY);
@@ -39,53 +71,41 @@ function isDuplicate(): boolean {
 }
 
 function markVisited() {
-  localStorage.setItem(DEDUP_KEY, JSON.stringify({ ts: Date.now() }));
+  try { localStorage.setItem(DEDUP_KEY, JSON.stringify({ ts: Date.now() })); } catch { /* ignore */ }
 }
 
-/** Fire the visit notification. If `lead` is provided it means the visitor accepted. */
-async function fireVisit(
-  clientInfo: ReturnType<typeof collectClientInfo>,
-  lead: LeadForm | null
-) {
+async function fireVisit(info: ReturnType<typeof collectClientInfo>) {
   const ctrl = new AbortController();
   const tid = window.setTimeout(() => ctrl.abort(), 8000);
   try {
     const res = await fetch("/api/visit", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...clientInfo, lead }),
+      body: JSON.stringify(info),
       signal: ctrl.signal,
     });
     if (res.ok) markVisited();
-  } catch {
-    // silent – visitor notification is best-effort
-  } finally {
+  } catch { /* best-effort */ } finally {
     window.clearTimeout(tid);
   }
 }
 
-/** Returns whether the consent dialog should be shown and a callback to resolve it. */
 export function useVisitorTracking() {
   const [showConsent, setShowConsent] = useState(false);
   const [clientInfo, setClientInfo] = useState<ReturnType<typeof collectClientInfo> | null>(null);
 
   useEffect(() => {
-    if (isDuplicate()) return; // already notified within the last hour
-    const info = collectClientInfo();
-    setClientInfo(info);
+    if (isDuplicate()) return;
+    setClientInfo(collectClientInfo());
     setShowConsent(true);
   }, []);
 
-  const handleAccept = (lead: LeadForm | null) => {
+  const handleAccept = () => {
     setShowConsent(false);
-    if (clientInfo) fireVisit(clientInfo, lead);
+    if (clientInfo) fireVisit(clientInfo);
   };
 
-  const handleDecline = () => {
-    setShowConsent(false);
-    // Still fire a minimal visit ping (no personal data) so you know someone visited
-    if (clientInfo) fireVisit({ ...clientInfo, referrer: clientInfo.referrer }, null);
-  };
+  const handleDecline = () => setShowConsent(false);
 
   return { showConsent, handleAccept, handleDecline };
 }
