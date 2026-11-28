@@ -11,7 +11,7 @@ export function App() {
   const portfolio = usePortfolioData();
   const { nav, setNav, showBack, openPanel, closePanel, goBack, openProjectDetail } =
     usePanelNavigation();
-  const { showConsent, handleAccept, handleDecline } = useVisitorTracking();
+  const { showConsent, handleSubmit, handleWhatsApp, handleDecline } = useVisitorTracking();
 
   return (
     <>
@@ -38,7 +38,11 @@ export function App() {
         onOpenProjectDetail={openProjectDetail}
       />
       {showConsent && (
-        <VisitorConsent onAccept={handleAccept} onDecline={handleDecline} />
+        <VisitorConsent
+          onSubmit={handleSubmit}
+          onWhatsApp={handleWhatsApp}
+          onDecline={handleDecline}
+        />
       )}
     </>
   );
