@@ -6,6 +6,7 @@
 @import "./projects.css";
 @import "./github-activity.css";
 @import "./contact.css";
+@import "./consent.css";
 
 :root {
   /* Palette & surfaces */

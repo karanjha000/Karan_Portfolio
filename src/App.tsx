@@ -2,13 +2,16 @@ import { BackgroundAnimation } from "./components/BackgroundAnimation";
 import { HeroDashboard } from "./components/HeroDashboard";
 import { Navbar } from "./components/Navbar";
 import { PanelModal } from "./components/PanelModal";
+import { VisitorConsent } from "./components/VisitorConsent";
 import { usePanelNavigation } from "./hooks/usePanelNavigation";
 import { usePortfolioData } from "./hooks/usePortfolioData";
+import { useVisitorTracking } from "./hooks/useVisitorTracking";
 
 export function App() {
   const portfolio = usePortfolioData();
   const { nav, setNav, showBack, openPanel, closePanel, goBack, openProjectDetail } =
     usePanelNavigation();
+  const { showConsent, handleAccept, handleDecline } = useVisitorTracking();
 
   return (
     <>
@@ -34,6 +37,9 @@ export function App() {
         onUpdateNav={setNav}
         onOpenProjectDetail={openProjectDetail}
       />
+      {showConsent && (
+        <VisitorConsent onAccept={handleAccept} onDecline={handleDecline} />
+      )}
     </>
   );
 }

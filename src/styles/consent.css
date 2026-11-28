@@ -1,0 +1,58 @@
+/* Consent / lead-capture popup */
+.consent-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(5, 8, 14, 0.5);
+  backdrop-filter: blur(4px);
+  animation: consent-fade-in 0.3s ease;
+}
+
+@keyframes consent-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.consent-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-2xl);
+  padding: 32px 28px;
+  max-width: 440px;
+  width: 100%;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  animation: consent-slide-up 0.35s var(--ease-panel);
+}
+
+@keyframes consent-slide-up {
+  from { transform: translateY(40px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.consent-icon { font-size: 2rem; margin-bottom: 12px; }
+.consent-title { font-family: var(--serif); font-size: 1.35rem; color: var(--text-primary); margin-bottom: 12px; }
+.consent-body  { font-size: 0.9rem; line-height: 1.65; color: var(--text-muted); margin-bottom: 10px; }
+.consent-note  { font-size: 0.8rem; color: var(--text-soft); margin-bottom: 24px; }
+
+.consent-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.consent-actions .btn { flex: 1; }
+
+.consent-form   { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+.consent-label  { display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; color: var(--text-soft); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.consent-input {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+.consent-input:focus { border-color: var(--accent); }

@@ -160,25 +160,6 @@ export function usePortfolioData() {
 
     loadPortfolio();
 
-    if (!sessionStorage.getItem("visitTracked")) {
-      const controller = new AbortController();
-      const timeout = window.setTimeout(() => controller.abort(), 5000);
-      fetch("/api/visit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          referrer: document.referrer || "Direct",
-          timestamp: new Date().toISOString(),
-        }),
-        signal: controller.signal,
-      })
-        .then((res) => {
-          if (res.ok) sessionStorage.setItem("visitTracked", "true");
-        })
-        .catch(() => {})
-        .finally(() => window.clearTimeout(timeout));
-    }
-
     return () => {
       cancelled = true;
     };
