@@ -5,164 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Karan Jha | Java Backend Developer</title>
   <meta
-          name="description"
-          content="Karan Jha — Java Backend Developer building scalable backend applications with Java, Spring Boot, REST APIs and SQL."
+    name="description"
+    content="Karan Jha — Java Backend Developer building scalable backend applications with Java, Spring Boot, REST APIs and SQL."
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
-          rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
   />
-
-  <link rel="stylesheet" href="src/css/base.css" />
-  <link rel="stylesheet" href="src/css/navbar.css" />
-  <link rel="stylesheet" href="src/css/hero.css" />
-  <link rel="stylesheet" href="src/css/background-animation.css" />
-  <link rel="stylesheet" href="src/css/panels.css" />
-  <link rel="stylesheet" href="src/css/skills.css" />
-  <link rel="stylesheet" href="src/css/projects.css" />
-  <link rel="stylesheet" href="src/css/experience.css" />
-  <link rel="stylesheet" href="src/css/education.css" />
-  <link rel="stylesheet" href="src/css/github-activity.css" />
-  <link rel="stylesheet" href="src/css/contact.css" />
 </head>
 <body>
-<div class="bg-grid"></div>
-
-<div class="bg-app-build" id="bgAppBuild">
-  <svg class="connector-svg" preserveAspectRatio="none">
-    <path d="M 8% 92% L 25% 92% L 42% 92% L 59% 92% L 76% 92% L 93% 92%" />
-
-    <circle r="3" fill="#3b82f6" opacity="0.85">
-      <animateMotion dur="3.5s" repeatCount="indefinite" path="M 8% 92% L 25% 92%" />
-    </circle>
-    <circle r="3" fill="#3b82f6" opacity="0.85">
-      <animateMotion dur="3.5s" begin="0.7s" repeatCount="indefinite" path="M 25% 92% L 42% 92%" />
-    </circle>
-    <circle r="3" fill="#3b82f6" opacity="0.85">
-      <animateMotion dur="3.5s" begin="1.4s" repeatCount="indefinite" path="M 42% 92% L 59% 92%" />
-    </circle>
-    <circle r="3" fill="#3b82f6" opacity="0.85">
-      <animateMotion dur="3.5s" begin="2.1s" repeatCount="indefinite" path="M 59% 92% L 76% 92%" />
-    </circle>
-    <circle r="3" fill="#3b82f6" opacity="0.85">
-      <animateMotion dur="3.5s" begin="2.8s" repeatCount="indefinite" path="M 76% 92% L 93% 92%" />
-    </circle>
-  </svg>
-
-  <div class="code-zone zone-frontend">
-    <span class="zone-label">// frontend / App.jsx</span>
-    <span class="zone-text"></span>
-  </div>
-  <div class="code-zone zone-backend">
-    <span class="zone-label">// backend / OrderController.java</span>
-    <span class="zone-text"></span>
-  </div>
-  <div class="code-zone zone-database">
-    <span class="zone-label">-- database / query.sql</span>
-    <span class="zone-text"></span>
-  </div>
-  <div class="code-zone zone-testing">
-    <span class="zone-label">// test / OrderServiceTest.java</span>
-    <span class="zone-text"></span>
-  </div>
-  <div class="code-zone zone-devops">
-    <span class="zone-label">$ devops / pipeline</span>
-    <span class="zone-text"></span>
-  </div>
-  <div class="code-zone zone-deployment">
-    <span class="zone-label">$ deploy / status</span>
-    <span class="zone-text"></span>
-  </div>
-</div>
-
-<header role="banner">
-  <nav aria-label="Main navigation">
-    <div class="logo">Karan<span class="dot">.</span>Jha</div>
-    <div style="display:flex; align-items:center; gap:14px;">
-      <ul class="nav-links" id="navLinks">
-        <li><button class="nav-btn" data-panel="skills">Skills</button></li>
-        <li><button class="nav-btn" data-panel="experience">Experience</button></li>
-        <li><button class="nav-btn" data-panel="projects">Projects</button></li>
-        <li><button class="nav-btn" data-panel="education">Education</button></li>
-        <li><button class="nav-btn" data-panel="contact">Contact</button></li>
-        <li><a class="nav-resume" href="/resume.pdf" download>Download Resume</a></li>
-      </ul>
-      <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
-    </div>
-  </nav>
-</header>
-
-<main class="dashboard">
-  <div class="hero-content">
-    <p class="eyebrow">// PROFILE</p>
-    <h1>Karan Jha</h1>
-    <p class="role-line">Java Backend Developer</p>
-    <p class="tagline">Building scalable backend solutions</p>
-    <p class="about-blurb">
-      Backend-focused CSE graduate building secure, scalable REST APIs with
-      Java and Spring Boot — JWT auth, RBAC, and transaction management
-      across production-ready projects. Available immediately for a
-      Backend Developer role.
-    </p>
-    <div class="cta-group">
-      <button class="btn btn-primary" data-panel="projects">View Projects</button>
-      <button class="btn btn-outline" data-panel="resumeview">View Resume</button>
-    </div>
-    <p class="quick-stack">
-      <span>Java</span><span>Spring Boot</span><span>Spring Security</span><span>PostgreSQL</span><span>Docker</span>
-    </p>
-  </div>
-
-  <div class="tile-grid">
-    <button class="tile" data-panel="skills">
-      <span class="tile-icon">01 · SKILLS</span>
-      <span class="tile-title">Skills</span>
-      <span class="tile-preview">Backend · DB · DevOps · Frontend</span>
-    </button>
-    <button class="tile" data-panel="experience">
-      <span class="tile-icon">02 · EXPERIENCE</span>
-      <span class="tile-title">Experience</span>
-      <span class="tile-preview">Simplifying Skills — Jul 2025–Jan 2026</span>
-    </button>
-    <button class="tile" data-panel="projects">
-      <span class="tile-icon">03 · PROJECTS</span>
-      <span class="tile-title">Projects</span>
-      <span class="tile-preview" id="projectsTilePreview">Live from GitHub</span>
-    </button>
-    <button class="tile" data-panel="education">
-      <span class="tile-icon">04 · EDUCATION</span>
-      <span class="tile-title">Education</span>
-      <span class="tile-preview">B.Tech CSE · 2022–2026</span>
-    </button>
-    <button class="tile" data-panel="github">
-      <span class="tile-icon">05 · GITHUB</span>
-      <span class="tile-title">GitHub Activity</span>
-      <span class="tile-preview" id="ghTilePreview">Live data…</span>
-    </button>
-    <button class="tile" data-panel="getintouch">
-      <span class="tile-icon">06 · GET IN TOUCH</span>
-      <span class="tile-title">Get in Touch</span>
-      <span class="tile-preview">Send a message directly</span>
-    </button>
-  </div>
-</main>
-
-<div class="panel-overlay" id="panelOverlay">
-  <div class="panel-box">
-    <div class="panel-header">
-      <button class="panel-back" id="panelBack" aria-label="Back">←</button>
-      <div class="panel-title-wrap">
-        <span class="panel-eyebrow" id="panelEyebrow"></span>
-        <h2 id="panelTitle"></h2>
-      </div>
-      <button class="panel-close" id="panelClose" aria-label="Close">&times;</button>
-    </div>
-    <div class="panel-body" id="panelBody"></div>
-  </div>
-</div>
-
-<script type="module" src="src/js/main.js"></script>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

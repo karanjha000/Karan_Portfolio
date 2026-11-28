@@ -1,11 +1,13 @@
 {
   "name": "portfolio-karan-jha",
   "version": "1.0.0",
-  "description": "Karan Jha's developer portfolio — a dark, single-screen interactive dashboard with live GitHub project/activity data, built with Vite and vanilla JS, with Vercel serverless functions for the contact form.",
+  "description": "Karan Jha's developer portfolio — a dark, single-screen interactive dashboard with live GitHub project/activity data, built with React, TypeScript, and Vite, with hardened Vercel serverless functions.",
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "portfolio",
@@ -19,9 +21,15 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "dependencies": {
-    "nodemailer": "^10.0.0"
+    "nodemailer": "^10.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "typescript": "^7.0.2",
     "vite": "^8.2.2"
   }
 }

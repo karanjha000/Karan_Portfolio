@@ -1,12 +1,10 @@
-// STUB — pairs with api/preview/start.js. Once a real sandbox backend
-// exists, this would accept a session ID and return one of:
-//   { status: "preparing" | "installing" | "building" | "starting" | "running" | "failed", previewUrl?, error? }
-// so the frontend can poll it while a non-JS preview session boots.
-// Currently unused because start.js never issues a session (it's honest
-// about not being implemented yet).
+import { applySecurityHeaders } from "../_lib/http.js";
 
-module.exports = function handler(req, res) {
-  res.status(501).json({
+// STUB — pairs with api/preview/start.js.
+export default function handler(req, res) {
+  applySecurityHeaders(req, res, "GET, OPTIONS");
+  if (req.method === "OPTIONS") return res.status(200).end();
+  return res.status(501).json({
     message: "Preview backend is not yet configured for this project's stack.",
   });
-};
+}
