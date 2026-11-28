@@ -54,7 +54,7 @@ export const PANEL_EYEBROWS: Record<PanelType, string> = {
   education: "04 / EDUCATION",
   github: "05 / GITHUB",
   contact: "06 / CONTACT",
-  getintouch: "07 / GET IN TOUCH",
+  getintouch: "06 / GET IN TOUCH",
   resumeview: "// RESUME",
 };
 

@@ -63,6 +63,9 @@ export function useVisitorTracking() {
 
   const handleSubmit = (lead: LeadData) => {
     setShowConsent(false);
+    if (lead.name || lead.email) {
+      try { localStorage.setItem("visitorLead", JSON.stringify({ name: lead.name, email: lead.email })); } catch { /* ignore */ }
+    }
     if (clientInfo) fireVisit({ ...clientInfo, lead, via: "form" });
   };
 
