@@ -2,12 +2,13 @@ import { DASHBOARD_TILES, HERO_DATA } from "../data/profile";
 import type { PanelType } from "../types/portfolio";
 
 interface HeroDashboardProps {
+  heroData: typeof HERO_DATA;
   onOpenPanel: (panel: PanelType) => void;
   projectsPreview: string | null;
   githubPreview: string | null;
 }
 
-export function HeroDashboard({ onOpenPanel, projectsPreview, githubPreview }: HeroDashboardProps) {
+export function HeroDashboard({ heroData, onOpenPanel, projectsPreview, githubPreview }: HeroDashboardProps) {
   const previewOverrides: Partial<Record<PanelType, string | null>> = {
     projects: projectsPreview,
     github: githubPreview,
@@ -16,29 +17,29 @@ export function HeroDashboard({ onOpenPanel, projectsPreview, githubPreview }: H
   return (
     <main className="dashboard">
       <div className="hero-content">
-        <p className="eyebrow">{HERO_DATA.eyebrow}</p>
-        <h1>{HERO_DATA.name}</h1>
-        <p className="role-line">{HERO_DATA.role}</p>
-        <p className="tagline">{HERO_DATA.tagline}</p>
-        <p className="about-blurb">{HERO_DATA.about}</p>
+        <p className="eyebrow">{heroData.eyebrow}</p>
+        <h1>{heroData.name}</h1>
+        <p className="role-line">{heroData.role}</p>
+        <p className="tagline">{heroData.tagline}</p>
+        <p className="about-blurb">{heroData.about}</p>
         <div className="cta-group">
           <button
             type="button"
             className="btn btn-primary"
-            onClick={() => onOpenPanel(HERO_DATA.primaryCta.panel)}
+            onClick={() => onOpenPanel(heroData.primaryCta.panel)}
           >
-            {HERO_DATA.primaryCta.label}
+            {heroData.primaryCta.label}
           </button>
           <button
             type="button"
             className="btn btn-outline"
-            onClick={() => onOpenPanel(HERO_DATA.secondaryCta.panel)}
+            onClick={() => onOpenPanel(heroData.secondaryCta.panel)}
           >
-            {HERO_DATA.secondaryCta.label}
+            {heroData.secondaryCta.label}
           </button>
         </div>
         <p className="quick-stack">
-          {HERO_DATA.quickStack.map((tech) => (
+          {heroData.quickStack.map((tech) => (
             <span key={tech}>{tech}</span>
           ))}
         </p>

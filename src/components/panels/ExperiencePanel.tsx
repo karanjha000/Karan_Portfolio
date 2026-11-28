@@ -1,25 +1,24 @@
-import { experienceData } from "../../data/experience";
-import type { ProjectItem } from "../../types/portfolio";
+import type { ExperienceData, ProjectItem } from "../../types/portfolio";
 
-interface ExperiencePanelProps {
+interface Props {
+  data: ExperienceData;
   projects: ProjectItem[];
   onOpenProject: (projectId: string) => void;
 }
 
-export function ExperiencePanel({ projects, onOpenProject }: ExperiencePanelProps) {
-  const { organization, duration, focusAreas, project } = experienceData;
+export function ExperiencePanel({ data, projects, onOpenProject }: Props) {
+  const { organization, duration, focusAreas, project } = data;
   const linkedProject = projects.some((p) => p.id === project.repoId);
 
   const summaryRows = [
     ["Organization", organization],
-    ["Duration", duration],
-    ["Focus Areas", focusAreas.join(" & ")],
+    ["Duration",     duration],
+    ["Focus Areas",  focusAreas.join(" & ")],
   ];
-
   const projectRows = [
     ["Project", project.name],
-    ["Type", project.type],
-    ["Role", project.role],
+    ["Type",    project.type],
+    ["Role",    project.role],
   ];
 
   return (
@@ -30,16 +29,13 @@ export function ExperiencePanel({ projects, onOpenProject }: ExperiencePanelProp
           <span className="edu-value">{value}</span>
         </div>
       ))}
-
       <p className="gh-section-label">Project Under This Training</p>
-
       {projectRows.map(([label, value]) => (
         <div key={label} className="edu-row">
           <span className="edu-label">{label}</span>
           <span className="edu-value">{value}</span>
         </div>
       ))}
-
       <p className="exp-note">{project.note}</p>
       {linkedProject && (
         <button

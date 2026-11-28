@@ -6,7 +6,10 @@ function resolveTech(raw: string) {
   return TECH_INFO[raw.trim().toLowerCase().replace(/\s+/g, "-")] ?? null;
 }
 
-export function buildSkillCatalog(projects: ProjectItem[]): SkillCatalog {
+export function buildSkillCatalog(
+  projects: ProjectItem[],
+  customSkills: Partial<Record<SkillCategory, string[]>> = skillsData
+): SkillCatalog {
   const catalog: SkillCatalog = {};
 
   function addSkill(name: string, category: SkillCategory, projectId: string | null, source: "resume" | "github") {
@@ -20,7 +23,7 @@ export function buildSkillCatalog(projects: ProjectItem[]): SkillCatalog {
     if (projectId) catalog[key].projectIds.add(projectId);
   }
 
-  (Object.entries(skillsData) as [SkillCategory, string[]][]).forEach(([cat, list]) => {
+  (Object.entries(customSkills) as [SkillCategory, string[]][]).forEach(([cat, list]) => {
     list?.forEach((skill) => addSkill(skill, cat, null, "resume"));
   });
 

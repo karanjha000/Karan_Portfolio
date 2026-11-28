@@ -1,6 +1,6 @@
 import { PANEL_EYEBROWS } from "../data/profile";
 import type { PanelNavState } from "../hooks/usePanelNavigation";
-import type { GithubActivityData, ProjectItem, SkillCatalog } from "../types/portfolio";
+import type { ContactMethod, ExperienceData, GithubActivityData, ProjectItem, SkillCatalog } from "../types/portfolio";
 import { ContactPanel } from "./panels/ContactPanel";
 import { EducationPanel } from "./panels/EducationPanel";
 import { ExperiencePanel } from "./panels/ExperiencePanel";
@@ -19,6 +19,8 @@ interface PanelModalProps {
   skillCatalog: SkillCatalog;
   ghData: GithubActivityData;
   ghLoaded: boolean;
+  contactMethods: ContactMethod[];
+  experienceData: ExperienceData;
   onClose: () => void;
   onBack: () => void;
   onUpdateNav: React.Dispatch<React.SetStateAction<PanelNavState>>;
@@ -60,6 +62,8 @@ export function PanelModal({
   skillCatalog,
   ghData,
   ghLoaded,
+  contactMethods,
+  experienceData,
   onClose,
   onBack,
   onUpdateNav,
@@ -112,10 +116,10 @@ export function PanelModal({
             />
           )}
           {nav.type === "experience" && (
-            <ExperiencePanel projects={projects} onOpenProject={onOpenProjectDetail} />
+            <ExperiencePanel data={experienceData} projects={projects} onOpenProject={onOpenProjectDetail} />
           )}
           {nav.type === "education" && <EducationPanel />}
-          {nav.type === "contact" && <ContactPanel />}
+          {nav.type === "contact" && <ContactPanel methods={contactMethods} />}
           {nav.type === "getintouch" && <GetInTouchPanel />}
           {nav.type === "resumeview" && <ResumeViewerPanel />}
           {nav.type === "github" && (

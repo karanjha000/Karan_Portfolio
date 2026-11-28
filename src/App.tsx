@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { BackgroundAnimation } from "./components/BackgroundAnimation";
 import { HeroDashboard } from "./components/HeroDashboard";
 import { Navbar } from "./components/Navbar";
@@ -6,9 +7,16 @@ import { VisitorConsent } from "./components/VisitorConsent";
 import { usePanelNavigation } from "./hooks/usePanelNavigation";
 import { usePortfolioData } from "./hooks/usePortfolioData";
 import { useVisitorTracking } from "./hooks/useVisitorTracking";
+import { useDynamicData } from "./hooks/useDynamicData";
+import { buildSkillCatalog } from "./services/skillCatalog";
 
 export function App() {
   const portfolio = usePortfolioData();
+  const dynamic   = useDynamicData();
+  const skillCatalog = useMemo(
+    () => buildSkillCatalog(portfolio.projects, dynamic.skills),
+    [portfolio.projects, dynamic.skills]
+  );
   const { nav, setNav, showBack, openPanel, closePanel, goBack, openProjectDetail } =
     usePanelNavigation();
   const { showConsent, handleSubmit, handleWhatsApp, handleDecline } = useVisitorTracking();
@@ -19,6 +27,7 @@ export function App() {
       <BackgroundAnimation dimmed={nav.type !== null} />
       <Navbar activePanel={nav.type} onOpenPanel={openPanel} />
       <HeroDashboard
+        heroData={dynamic.profile}
         onOpenPanel={openPanel}
         projectsPreview={portfolio.projectsPreview}
         githubPreview={portfolio.githubPreview}
@@ -29,9 +38,11 @@ export function App() {
         projects={portfolio.projects}
         projectsLoaded={portfolio.projectsLoaded}
         projectsError={portfolio.projectsError}
-        skillCatalog={portfolio.skillCatalog}
+        skillCatalog={skillCatalog}
         ghData={portfolio.ghData}
         ghLoaded={portfolio.ghLoaded}
+        contactMethods={dynamic.contact}
+        experienceData={dynamic.experience}
         onClose={closePanel}
         onBack={goBack}
         onUpdateNav={setNav}

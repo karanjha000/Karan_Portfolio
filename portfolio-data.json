@@ -1,0 +1,36 @@
+{
+  "_version": 1,
+  "_updated": "",
+  "profile": {
+    "name": "Karan Jha",
+    "role": "Java Backend Developer",
+    "tagline": "Building scalable backend solutions",
+    "about": "Backend-focused CSE graduate building secure, scalable REST APIs with Java and Spring Boot — JWT auth, RBAC, and transaction management across production-ready projects. Available immediately for a Backend Developer role.",
+    "quickStack": ["Java", "Spring Boot", "Spring Security", "PostgreSQL", "Docker"]
+  },
+  "contact": [
+    { "label": "Email",    "value": "karanjhax12@gmail.com",          "href": "mailto:karanjhax12@gmail.com" },
+    { "label": "Phone",    "value": "+91 89598 63919",                "href": "tel:+918959863919" },
+    { "label": "LinkedIn", "value": "linkedin.com/in/karanjha000",    "href": "https://www.linkedin.com/in/karanjha000/", "external": true },
+    { "label": "GitHub",   "value": "github.com/karanjha000",         "href": "https://github.com/karanjha000", "external": true }
+  ],
+  "experience": {
+    "organization": "Simplifying Skills — Transforming Education",
+    "duration": "July 2025 — January 2026",
+    "focusAreas": ["Technical Skills", "Soft Skills"],
+    "project": {
+      "name":   "SkillConnect",
+      "type":   "Team Project",
+      "role":   "Project Leader / Team Leader",
+      "note":   "Led the development of SkillConnect as a team project under this partnership.",
+      "repoId": "SkillConnect---Learn-Together-Solve-Together"
+    }
+  },
+  "skills": {
+    "Languages": ["Java", "JavaScript", "HTML", "CSS"],
+    "Backend":   ["Spring Boot", "Spring Security", "Spring Data JPA", "Hibernate", "JWT", "REST APIs"],
+    "Database":  ["PostgreSQL", "MySQL", "MongoDB", "H2 (Dev)"],
+    "DevOps":    ["Docker", "GitHub Actions"],
+    "Others":    ["Git", "Maven", "Postman", "Swagger"]
+  }
+}

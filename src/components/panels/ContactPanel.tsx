@@ -1,10 +1,10 @@
-import { CONTACT_METHODS } from "../../data/profile";
+import type { ContactMethod } from "../../types/portfolio";
 import { safeExternalUrl } from "../../services/url";
 
-export function ContactPanel() {
+export function ContactPanel({ methods }: { methods: ContactMethod[] }) {
   return (
     <div className="contact-action-list">
-      {CONTACT_METHODS.map((item) => {
+      {methods.map((item) => {
         const href = safeExternalUrl(item.href, true);
         if (!href) return null;
         return (
@@ -18,7 +18,7 @@ export function ContactPanel() {
               <div className="ca-label">{item.label}</div>
               <div className="ca-value">{item.value}</div>
             </div>
-            <span className="ca-arrow">→</span>
+            <span className="ca-arrow">↗</span>
           </a>
         );
       })}
